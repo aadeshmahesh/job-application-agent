@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '../api/client';
 
 function Resume() {
-  const [resumeText, setResumeText] = useState('');
+  const [resumeText,  setResumeText]  = useState('');
   const [savedResume, setSavedResume] = useState('');
-  const [sections, setSections] = useState([]);
+  const [sections,    setSections]    = useState([]);
   const [chunksCount, setChunksCount] = useState(0);
-  const [message, setMessage] = useState('');
-  const [isError, setIsError] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [savingStep, setSavingStep] = useState('');
+  const [message,     setMessage]     = useState('');
+  const [isError,     setIsError]     = useState(false);
+  const [loading,     setLoading]     = useState(true);
+  const [saving,      setSaving]      = useState(false);
+  const [savingStep,  setSavingStep]  = useState('');
 
   useEffect(() => { loadResume(); }, []);
 
@@ -18,12 +18,12 @@ function Resume() {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const data = await apiFetch('/api/resume', {
+      const data  = await apiFetch('/api/resume', {
         headers: { Authorization: `Bearer ${token}` },
       });
-      setResumeText(data.resume || '');
-      setSavedResume(data.resume || '');
-      setSections(data.sections || []);
+      setResumeText(data.resume    || '');
+      setSavedResume(data.resume   || '');
+      setSections(data.sections    || []);
       setChunksCount(data.chunksCount || 0);
     } catch (err) {
       setIsError(true);
@@ -50,15 +50,15 @@ function Resume() {
       setTimeout(() => setSavingStep('💾 Almost done — saving to database...'), 10000);
 
       const data = await apiFetch('/api/resume', {
-        method: 'POST',
+        method:  'POST',
         headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ resume: resumeText }),
+        body:    JSON.stringify({ resume: resumeText }),
       });
 
       setIsError(false);
       setMessage(data.message || 'Resume saved successfully!');
       setSavedResume(resumeText);
-      setSections(data.sections || []);
+      setSections(data.sections      || []);
       setChunksCount(data.chunksCreated || 0);
       setSavingStep('');
     } catch (err) {
@@ -101,7 +101,7 @@ function Resume() {
               onClick={handleSave}
               disabled={saving || !hasChanges}
             >
-              {saving ? ' Processing...' : 'Save & Embed Resume'}
+              {saving ? '⏳ Processing...' : 'Save & Embed Resume'}
             </button>
 
             {saving && savingStep && (

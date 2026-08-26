@@ -1,11 +1,11 @@
-import Anthropic from '@anthropic-ai/sdk';
+import Anthropic         from '@anthropic-ai/sdk';
 import { VoyageAIClient } from 'voyageai';
-import Bottleneck from 'bottleneck';
-import { config } from '../config/env.js';
+import Bottleneck        from 'bottleneck';
+import { config }        from '../config/env.js';
 
 // ── Clients ──
 const anthropic = new Anthropic({ apiKey: config.anthropicApiKey });
-const voyage = new VoyageAIClient({ apiKey: config.voyageApiKey });
+const voyage    = new VoyageAIClient({ apiKey: config.voyageApiKey });
 
 // ── Rate limiter for Anthropic ──
 const anthropicLimiter = new Bottleneck({ maxConcurrent: 3, minTime: 200 });
@@ -19,8 +19,8 @@ const voyageLimiter = new Bottleneck({ maxConcurrent: 1, minTime: 20000 });
 export async function splitResumeIntoSections(resumeText) {
   const response = await anthropicLimiter.schedule(() =>
     anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 2000,
+      model:       'claude-sonnet-4-6',
+      max_tokens:  2000,
       temperature: 0,
       system: `You are a resume parser.
 Split the resume into logical sections.
@@ -46,7 +46,7 @@ Common sections to look for:
 If a section does not exist skip it.
 Always return valid JSON array only.`,
       messages: [{
-        role: 'user',
+        role:    'user',
         content: `Split this resume into sections:\n\n${resumeText}`,
       }],
     })
@@ -58,7 +58,7 @@ Always return valid JSON array only.`,
     .join('');
 
   try {
-    const clean = text.replace(/```json|```/g, '').trim();
+    const clean    = text.replace(/```json|```/g, '').trim();
     const sections = JSON.parse(clean);
 
     if (!Array.isArray(sections)) {
@@ -81,6 +81,7 @@ Always return valid JSON array only.`,
 // ══════════════════════════════════════════
 export async function generateEmbedding(text) {
   const response = await voyageLimiter.schedule(async () => {
+    console.log(`  🧠 Embedding: "${text.substring(0, 40)}..."`);
     return voyage.embed({
       input: [text],
       model: 'voyage-3-lite',
@@ -94,6 +95,9 @@ export async function generateEmbedding(text) {
 // EMBED SECTIONS — sequential with delay
 // ══════════════════════════════════════════
 export async function embedSections(sections) {
+  console.log(`\n⏳ Embedding ${sections.length} sections sequentially`);
+  console.log(`   Rate limit: 3 RPM → ~20s between calls`);
+  console.log(`   Estimated time: ~${sections.length * 20}s\n`);
 
   const embedded = [];
 
@@ -102,6 +106,7 @@ export async function embedSections(sections) {
       `${section.section}: ${section.content}`
     );
     embedded.push({ ...section, embedding });
+    console.log(`  ✅ Embedded: ${section.section}`);
   }
 
   return embedded;
