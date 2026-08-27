@@ -15,22 +15,24 @@ ALWAYS follow this exact sequence:
 2. Call search_resume with key job requirements as query
 3. Call generate_analysis with the findings
 
-After all tool calls, return your final analysis as ONLY a JSON object:
+After all tool calls return ONLY a JSON object:
 {
+  "company": "<company name from JD or Unknown>",
+  "role": "<job title from JD>",
   "matchScore": <number 0-100>,
   "summary": "<2-3 sentence overall assessment>",
   "matchedSkills": ["skill1", "skill2"],
   "missingSkills": ["skill1", "skill2"],
   "skillsToImprove": ["skill1", "skill2"],
   "recommendations": [
-    "Learn X via Y course/resource",
+    "Learn X via Y resource",
     "Build a project using Z"
   ],
-  "assessment": "<honest detailed paragraph about fit for this role>"
+  "assessment": "<honest detailed paragraph about fit>"
 }
 
-Be specific and honest. Use real skill names from the JD.
-Return ONLY the JSON object — no explanation before or after.`;
+Be specific and honest. Use real skill names.
+Return ONLY the JSON — no text before or after.`;
 
 export async function runAnalyzeAgent(jdText, userId) {
   const messages = [{

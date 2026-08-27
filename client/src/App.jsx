@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react';
 import './App.css';
 import Register from './pages/Register';
-import Login    from './pages/Login';
-import Resume   from './pages/Resume';
-import Analyze  from './pages/Analyze';
+import Login from './pages/Login';
+import Resume from './pages/Resume';
+import Analyze from './pages/Analyze';
+import Applications from './pages/Applications';
 
 function App() {
-  const [user,            setUser]            = useState(null);
-  const [view,            setView]            = useState('login');
-  const [activeTab,       setActiveTab]       = useState('resume');
+  const [user, setUser] = useState(null);
+  const [view, setView] = useState('login');
+  const [activeTab, setActiveTab] = useState('resume');
   const [checkingSession, setCheckingSession] = useState(true);
 
   useEffect(() => {
-    const token      = localStorage.getItem('token');
+    const token = localStorage.getItem('token');
     const storedUser = localStorage.getItem('user');
     if (token && storedUser) {
       try { setUser(JSON.parse(storedUser)); }
@@ -35,72 +36,59 @@ function App() {
     setActiveTab('resume');
   }
 
-  const linkStyle = {
-    background: 'none', border: 'none',
-    color: 'var(--accent)', cursor: 'pointer',
-    textDecoration: 'underline',
-    fontFamily: 'var(--font-body)', fontSize: '14px',
-  };
-
-  const tabStyle = (active) => ({
-    padding: '8px 20px', borderRadius: '6px',
-    border: 'none', cursor: 'pointer',
-    fontSize: '13px', fontWeight: 600,
-    background: active ? '#4F46E5' : 'transparent',
-    color:      active ? 'white'   : 'var(--text-muted)',
-    transition: 'all 0.15s',
-  });
-
   if (checkingSession) return null;
 
   if (user) {
     return (
       <div>
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center',
-          justifyContent: 'space-between', marginBottom: '8px',
-          maxWidth: '780px', width: '100%' }}>
-          <h1 style={{ fontSize: '22px' }}>Job Application Agent</h1>
-          <button onClick={handleLogout} style={linkStyle}>Log out</button>
+        <div className="app-header">
+          <h1 className="app-title">Job Application Agent</h1>
+          <div className="app-header-right">
+            <span className="app-user-email">{user.email}</span>
+            <button className="btn-logout" onClick={handleLogout}>Log out</button>
+          </div>
         </div>
 
-        <p style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)',
-          fontSize: '13px', marginBottom: '16px' }}>
-          Logged in as {user.email}
-        </p>
-
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: '4px', marginBottom: '24px',
-          background: '#F3F4F6', borderRadius: '8px',
-          padding: '4px', width: 'fit-content' }}>
-          <button style={tabStyle(activeTab === 'resume')}
+        <div className="tabs-bar">
+          <button
+            className={`tab-btn ${activeTab === 'resume' ? 'active' : ''}`}
             onClick={() => setActiveTab('resume')}>
-            📄 Resume
+            Resume
           </button>
-          <button style={tabStyle(activeTab === 'analyze')}
+          <button
+            className={`tab-btn ${activeTab === 'analyze' ? 'active' : ''}`}
             onClick={() => setActiveTab('analyze')}>
-            🎯 Analyze JD
+            Analyze JD
+          </button>
+          <button
+            className={`tab-btn ${activeTab === 'applications' ? 'active' : ''}`}
+            onClick={() => setActiveTab('applications')}>
+            Applications
           </button>
         </div>
 
         {/* Tab Content */}
-        {activeTab === 'resume'  && <Resume />}
+        {activeTab === 'resume' && <Resume />}
         {activeTab === 'analyze' && <Analyze />}
+        {activeTab === 'applications' && <Applications />}
       </div>
     );
   }
 
   return (
     <div className="auth-page-wrapper">
-      <div>
-        <h1 style={{ marginBottom: '24px' }}>Job Application Agent</h1>
+      <div className="auth-shell">
+        <h1 className="app-title" style={{ marginBottom: '24px' }}>
+          Job Application Agent
+        </h1>
         {view === 'login' ? (
           <>
             <Login onAuthSuccess={handleAuthSuccess} />
-            <p style={{ textAlign: 'center', marginTop: '16px',
-              color: 'var(--text-muted)', fontSize: '14px' }}>
+            <p className="auth-switch">
               No account?{' '}
-              <button onClick={() => setView('register')} style={linkStyle}>
+              <button className="btn-link" onClick={() => setView('register')}>
                 Register
               </button>
             </p>
@@ -108,10 +96,9 @@ function App() {
         ) : (
           <>
             <Register onAuthSuccess={handleAuthSuccess} />
-            <p style={{ textAlign: 'center', marginTop: '16px',
-              color: 'var(--text-muted)', fontSize: '14px' }}>
+            <p className="auth-switch">
               Already have an account?{' '}
-              <button onClick={() => setView('login')} style={linkStyle}>
+              <button className="btn-link" onClick={() => setView('login')}>
                 Log in
               </button>
             </p>

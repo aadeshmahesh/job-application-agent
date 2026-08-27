@@ -1,28 +1,28 @@
-import { pool }                                    from '../db/pool.js';
+import { pool } from '../db/pool.js';
 import { splitResumeIntoSections, embedSections } from './ai.service.js';
 
 // ══════════════════════════════════════════
 // SAVE RESUME — Split → Embed → Store
 // ══════════════════════════════════════════
 export async function saveResume(userId, resumeText) {
-  console.log(`\n📄 Processing resume for user: ${userId}`);
+  console.log(`\nProcessing resume for user: ${userId}`);
 
   // Step 1: Split resume into sections using Claude
-  console.log('🤖 Splitting resume with Claude...');
+  console.log('Splitting resume with Claude...');
   const sections = await splitResumeIntoSections(resumeText);
-  console.log(`✅ Got ${sections.length} sections:`, sections.map(s => s.section));
+  console.log(`Got ${sections.length} sections:`, sections.map(s => s.section));
 
   // Step 2: Generate embeddings for each section
-  console.log('🧠 Generating embeddings with Voyage AI...');
+  console.log('Generating embeddings with Voyage AI...');
   const sectionsWithEmbeddings = await embedSections(sections);
-  console.log('✅ Embeddings generated');
+  console.log('Embeddings generated');
 
   // Step 3: Clear old resume chunks for this user
   await pool.query(
     'DELETE FROM resume_chunks WHERE user_id = $1',
     [userId]
   );
-  console.log('🗑️  Old resume chunks cleared');
+  console.log('Old resume chunks cleared');
 
   // Step 4: Save new chunks to DB
   for (const section of sectionsWithEmbeddings) {
@@ -33,11 +33,11 @@ export async function saveResume(userId, resumeText) {
       [userId, section.section, section.content, embeddingStr]
     );
   }
-  console.log(`✅ Saved ${sectionsWithEmbeddings.length} chunks to DB`);
+  console.log(`Saved ${sectionsWithEmbeddings.length} chunks to DB`);
 
   return {
     chunksCreated: sectionsWithEmbeddings.length,
-    sections:      sectionsWithEmbeddings.map(s => s.section),
+    sections: sectionsWithEmbeddings.map(s => s.section),
   };
 }
 
