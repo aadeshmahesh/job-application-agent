@@ -67,8 +67,6 @@ Returns match score, matched skills, missing skills, learning recommendations.`,
 // TOOL EXECUTOR
 // ══════════════════════════════════════════
 export async function executeAnalyzeTool(name, input, userId) {
-  console.log(`\nTool: ${name}`);
-  console.log(`   Input: ${JSON.stringify(input).substring(0, 100)}...`);
 
   // ── analyze_job_description ──
   if (name === 'analyze_job_description') {

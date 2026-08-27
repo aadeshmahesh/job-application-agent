@@ -11,7 +11,6 @@ export const analyzeJob = asyncHandler(async (req, res) => {
     return res.status(400).json({ error: 'Job description must be at least 50 characters' });
   }
 
-  console.log(`\nAnalyzing JD for user: ${userId}`);
 
   const result = await runAnalyzeAgent(jd, userId);
 
@@ -28,7 +27,6 @@ export const analyzeJob = asyncHandler(async (req, res) => {
         matchedSkills: a.matchedSkills || [],
         missingSkills: a.missingSkills || [],
       });
-      console.log(`Auto-saved application: ${savedApp.id}`);
     } catch (err) {
       console.error('Auto-save failed:', err.message);
     }

@@ -11,6 +11,13 @@ export async function apiFetch(path, options = {}) {
 
   const data = await res.json();
 
+  if (res.status === 401) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/';
+    return;
+  }
+
   if (!res.ok) {
     throw new Error(data.error || 'Something went wrong');
   }

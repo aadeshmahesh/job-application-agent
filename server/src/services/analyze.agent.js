@@ -50,7 +50,6 @@ export async function runAnalyzeAgent(jdText, userId) {
 
   while (turn < MAX) {
     turn++;
-    console.log(`\nTurn ${turn}`);
 
     const response = await limiter.schedule(() =>
       anthropic.messages.create({
@@ -62,7 +61,6 @@ export async function runAnalyzeAgent(jdText, userId) {
       })
     );
 
-    console.log(`   stop_reason: ${response.stop_reason}`);
     messages.push({ role: 'assistant', content: response.content });
 
     if (response.stop_reason === 'end_turn') {
@@ -87,8 +85,6 @@ export async function runAnalyzeAgent(jdText, userId) {
 
     const toolCalls = response.content.filter(b => b.type === 'tool_use');
     if (toolCalls.length === 0) break;
-
-    console.log(`   Tools: ${toolCalls.map(t => t.name).join(', ')}`);
 
     const toolResults = await Promise.all(
       toolCalls.map(async (toolCall) => {

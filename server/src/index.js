@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+
 import resumeRoutes from './routes/resume.routes.js';
 import usersRoutes from './routes/users.routes.js';
 import analyzeRoutes from './routes/analyze.routes.js';
@@ -12,8 +14,30 @@ const app = express();
 
 app.use(express.json({ limit: '1mb' }));
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174',
+  ],
+  credentials: true,
+}));
+
 app.use(morgan('dev'));
+
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100,
+  message: { error: 'Too many requests, please try again later' },
+});
+
+const analyzeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many analyze requests, please try again later' },
+});
+
+app.use(generalLimiter);
+
 
 app.get('/api/status', (req, res) => {
   res.json({ message: 'API is healthy', service: 'Job Application Agent' });
@@ -21,11 +45,12 @@ app.get('/api/status', (req, res) => {
 
 app.use('/api/users', usersRoutes);
 app.use('/api/resume', resumeRoutes);
+app.use('/api/analyze', analyzeLimiter);
 app.use('/api/analyze', analyzeRoutes);
 app.use('/api/applications', applicationsRoutes);
 
 app.use((err, req, res, next) => {
-  console.error('❌ Error:', err.message);
+  console.error('Error:', err.message);
   res.status(500).json({ error: err.message || 'Internal server error' });
 });
 

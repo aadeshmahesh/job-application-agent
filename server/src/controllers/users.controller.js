@@ -44,7 +44,7 @@ export const loginUser = asyncHandler(async (req, res) => {
     const token = jwt.sign(
         { userId: user.id, email: user.email },
         config.jwtSecret,
-        { expiresIn: '1h' }
+        { expiresIn: '24h' }
     );
 
     res.json({

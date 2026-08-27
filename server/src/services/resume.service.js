@@ -5,12 +5,10 @@ import { splitResumeIntoSections, embedSections } from './ai.service.js';
 // SAVE RESUME — Split → Embed → Store
 // ══════════════════════════════════════════
 export async function saveResume(userId, resumeText) {
-  console.log(`\nProcessing resume for user: ${userId}`);
 
   // Step 1: Split resume into sections using Claude
   console.log('Splitting resume with Claude...');
   const sections = await splitResumeIntoSections(resumeText);
-  console.log(`Got ${sections.length} sections:`, sections.map(s => s.section));
 
   // Step 2: Generate embeddings for each section
   console.log('Generating embeddings with Voyage AI...');
@@ -22,7 +20,6 @@ export async function saveResume(userId, resumeText) {
     'DELETE FROM resume_chunks WHERE user_id = $1',
     [userId]
   );
-  console.log('Old resume chunks cleared');
 
   // Step 4: Save new chunks to DB
   for (const section of sectionsWithEmbeddings) {
@@ -33,7 +30,6 @@ export async function saveResume(userId, resumeText) {
       [userId, section.section, section.content, embeddingStr]
     );
   }
-  console.log(`Saved ${sectionsWithEmbeddings.length} chunks to DB`);
 
   return {
     chunksCreated: sectionsWithEmbeddings.length,
