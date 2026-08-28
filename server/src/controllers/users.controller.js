@@ -13,6 +13,13 @@ export const getUser = asyncHandler(async (req, res) => {
 });
 
 export const registerUser = asyncHandler(async (req, res) => {
+
+    if (config.nodeEnv === 'production') {
+        return res.status(403).json({
+            error: 'Registration is currently closed. Contact admin for access.',
+        });
+    }
+
     const { name, email, password } = req.body;
 
     const existing = await getUserByEmail(email);
