@@ -42,9 +42,9 @@ export default function Analyze() {
 
     try {
       const token = localStorage.getItem('token');
-      const t1 = setTimeout(() => setStep('🔍 Searching your resume for relevant skills...'), 3000);
-      const t2 = setTimeout(() => setStep('📊 Generating skill gap analysis...'), 7000);
-      const t3 = setTimeout(() => setStep('💾 Auto-saving application...'), 13000);
+      const t1 = setTimeout(() => setStep('Searching your resume for relevant skills...'), 3000);
+      const t2 = setTimeout(() => setStep('Generating skill gap analysis...'), 7000);
+      const t3 = setTimeout(() => setStep('Auto-saving application...'), 13000);
 
       const data = await apiFetch('/api/analyze', {
         method: 'POST',

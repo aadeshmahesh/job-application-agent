@@ -5,7 +5,7 @@ export const registerUserSchema = z.object({
     email: z.string({ error: 'Email is required' }).email('Invalid email format'),
     password: z
         .string({ error: 'Password is required' })
-        .min(6, 'Password must be at least 6 characters'),
+        .min(8, 'Password must be at least 8 characters'),
 });
 
 export const loginUserSchema = z.object({

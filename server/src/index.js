@@ -18,11 +18,14 @@ app.use(cors({
   origin: [
     'http://localhost:5173',
     'http://localhost:5174',
+    process.env.CLIENT_URL,
   ],
   credentials: true,
 }));
 
-app.use(morgan('dev'));
+if (config.nodeEnv !== 'production') {
+  app.use(morgan('dev'));
+}
 
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -51,7 +54,11 @@ app.use('/api/applications', applicationsRoutes);
 
 app.use((err, req, res, next) => {
   console.error('Error:', err.message);
-  res.status(500).json({ error: err.message || 'Internal server error' });
+  if (config.nodeEnv === 'production') {
+    res.status(500).json({ error: 'Internal server error' });
+  } else {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.listen(config.port, () => {
